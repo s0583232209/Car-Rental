@@ -13,30 +13,38 @@ public class VehiclesController : ControllerBase
     public VehiclesController(IService<VehicleDTO> service) => _service = service;
 
     [HttpGet]
-    public IActionResult GetAll() => Ok(_service.GetAll());
+    public async Task<IActionResult> GetAll()
+    {
+        var vehicles = await _service.GetAllAsync();
+        return Ok(vehicles);
+    }
 
     [HttpGet("{id}")]
-    public IActionResult GetById(int id)
+    public async Task<IActionResult> GetById(int id)
     {
-        var v = _service.GetById(id);
+        var v = await _service.GetByIdAsync(id);
         return v == null ? NotFound() : Ok(v);
     }
 
     [HttpPost]
-    public IActionResult Create(VehicleDTO dto)
+    public async Task<IActionResult> Create(VehicleDTO dto)
     {
-        bool ok = _service.Add(dto);
+        bool ok = await _service.AddAsync(dto);
         return ok ? Ok(dto) : BadRequest();
     }
 
     [HttpPut("{id}")]
-    public IActionResult Update(int id, VehicleDTO dto)
+    public async Task<IActionResult> Update(int id, VehicleDTO dto)
     {
         if (id != dto.Id) return BadRequest();
-        return _service.Update(dto) ? NoContent() : NotFound();
+        bool ok = await _service.UpdateAsync(dto);
+        return ok   ? NoContent() : NotFound();
     }
 
     [HttpDelete("{id}")]
-    public IActionResult Delete(int id) =>
-        _service.Delete(id) ? NoContent() : NotFound();
+    public async Task<IActionResult> Delete(int id)
+    {
+        bool ok = await _service.DeleteAsync(id);
+        return ok ? NoContent() : NotFound();
+    }
 }

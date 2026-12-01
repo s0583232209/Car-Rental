@@ -10,22 +10,29 @@ public class PaymentsController : ControllerBase
 {
     private readonly IService<PaymentDTO> _service;
 
-    public PaymentsController(IService<PaymentDTO> service) => _service = service;
+    public PaymentsController(IService<PaymentDTO> service)
+    {
+        _service = service;
+    }
 
     [HttpGet]
-    public IActionResult GetAll() => Ok(_service.GetAll());
+    public async Task<IActionResult> GetAll()
+    {
+        var payments = await _service.GetAllAsync();
+        return Ok(payments);
+    }
 
     [HttpGet("{id}")]
-    public IActionResult GetById(int id)
+    public async Task<IActionResult> GetById(int id)
     {
-        var p = _service.GetById(id);
+        var p = await _service.GetByIdAsync(id);
         return p == null ? NotFound() : Ok(p);
     }
 
     [HttpPost]
-    public IActionResult Create(PaymentDTO dto)
+    public async Task<IActionResult> Create(PaymentDTO dto)
     {
-        bool ok = _service.Add(dto);
+        bool ok = await _service.AddAsync(dto);
         return ok ? Ok(dto) : BadRequest();
     }
 }

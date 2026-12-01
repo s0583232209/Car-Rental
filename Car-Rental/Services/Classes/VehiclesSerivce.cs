@@ -1,78 +1,4 @@
-﻿//using DAL.Interfaces;
-//using DAL.Entities;
-//using Services.DTOs;
-//using Services.Interfaces;
-//namespace Services.Classes;
-
-//public class VehiclesService : IService<VehicleDTO>
-//{
-//    private readonly IRepository<Vehicle> _repo;
-
-//    public VehiclesService(IRepository<Vehicle> repo) => _repo = repo;
-
-//    public List<VehicleDTO> GetAll()
-//    {
-//        return _repo.GetAll().Select(v => new VehicleDTO
-//        {
-//            Id = v.Id,
-//            Manufacturer = v.Manufacturer,
-//            Model = v.Model,
-//            Year = v.Year,
-//            LicensePlate = v.LicensePlate,
-//            DailyPrice = v.DailyPrice
-//        }).ToList();
-//    }
-
-//    public VehicleDTO GetById(int id)
-//    {
-//        var v = _repo.GetById(id);
-//        if (v == null) return null;
-//        return new VehicleDTO
-//        {
-//            Id = v.Id,
-//            Manufacturer = v.Manufacturer,
-//            Model = v.Model,
-//            Year = v.Year,
-//            LicensePlate = v.LicensePlate,
-//            DailyPrice = v.DailyPrice
-//        };
-//    }
-
-//    public VehicleDTO Add(VehicleDTO dto)
-//    {
-//        var vehicle = new Vehicle
-//        {
-//            Manufacturer = dto.Manufacturer,
-//            Model = dto.Model,
-//            Year = dto.Year,
-//            LicensePlate = dto.LicensePlate,
-//            DailyPrice = dto.DailyPrice
-//        };
-//        return _mapper._repo.Add(vehicle);
-//    }
-
-//    public bool Update(VehicleDTO dto)
-//    {
-//        var vehicle = new Vehicle
-//        {
-//            Id = dto.Id,
-//            Manufacturer = dto.Manufacturer,
-//            Model = dto.Model,
-//            Year = dto.Year,
-//            LicensePlate = dto.LicensePlate,
-//            DailyPrice = dto.DailyPrice
-//        };
-//        return _repo.Update(vehicle);
-//    }
-
-//    public bool Delete(int id) => _repo.Delete(id);
-
-//    VehicleDTO IService<VehicleDTO>.Add(VehicleDTO entity)
-//    {
-//        throw new NotImplementedException();
-//    }
-//}
-using AutoMapper;
+﻿using AutoMapper;
 using DAL.Entities;
 using DAL.Interfaces;
 using Services.DTOs;
@@ -93,16 +19,16 @@ public class VehiclesService : IService<VehicleDTO>
         _mapper = mapper;
     }
 
-    public List<VehicleDTO> GetAll()
+    public async Task<List<VehicleDTO>> GetAllAsync()
     {
-        var vehicles = _repo.GetAll();
+        var vehicles = await _repo.GetAllAsync();
 
-        return _mapper.Map<List<VehicleDTO>>(vehicles);
+        return  _mapper.Map<List<VehicleDTO>>(vehicles);
     }
 
-    public VehicleDTO? GetById(int id)
+    public async Task<VehicleDTO?> GetByIdAsync(int id)
     {
-        var vehicle = _repo.GetById(id);
+        var vehicle = await _repo.GetByIdAsync(id);
 
         if (vehicle == null)
             return null;
@@ -110,24 +36,23 @@ public class VehiclesService : IService<VehicleDTO>
         return _mapper.Map<VehicleDTO>(vehicle);
     }
 
-    public bool Add(VehicleDTO dto)
+    public async Task<bool> AddAsync(VehicleDTO dto)
     {
-        var vehicle = _mapper.Map<Vehicle>(dto);
+        var vehicle =  _mapper.Map<Vehicle>(dto);
 
-        return _repo.Add(vehicle);
-      
+        return await _repo.AddAsync(vehicle);
 
     }
 
-    public bool Update(VehicleDTO dto)
+    public async Task<bool> UpdateAsync(VehicleDTO dto)
     {
         var vehicle = _mapper.Map<Vehicle>(dto);
 
-        return _repo.Update(vehicle);
+        return await _repo.UpdateAsync(vehicle);
     }
 
-    public bool Delete(int id)
+    public async Task<bool> DeleteAsync(int id)
     {
-        return _repo.Delete(id);
+        return await _repo.DeleteAsync(id);
     }
 }

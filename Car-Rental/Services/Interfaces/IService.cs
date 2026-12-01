@@ -8,10 +8,10 @@ namespace Services.Interfaces
 {
     public interface IService<T>
     {
-        List<T> GetAll();
-        T GetById(int id);
-        bool Delete(int id);
-        bool Update(T entity);
-        bool Add(T entity);
+        Task<List<T>> GetAllAsync();
+        Task<T> GetByIdAsync(int id);
+        Task<bool> DeleteAsync(int id);
+        Task<bool> UpdateAsync(T entity);
+        Task<bool> AddAsync(T entity);
     }
 }
