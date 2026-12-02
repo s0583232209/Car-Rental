@@ -9,9 +9,9 @@ namespace DAL.Entities
         public int Id { get; set; }
 
         public required int RentalId { get; set; }
-        public required Rental Rental { get; set; }
+        public  Rental? Rental { get; set; } = null;
 
-        public required decimal TotalPrice { get; set; }
+        public  decimal TotalPrice { get; set; }
         public required DateTime PaymentDate { get; set; }
     }
 }
