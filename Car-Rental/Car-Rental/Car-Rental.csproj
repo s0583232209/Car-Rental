@@ -5,7 +5,8 @@
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<RootNamespace>Car_Rental</RootNamespace>
-	</PropertyGroup>
+	  <UserSecretsId>1d312ab8-a1f3-4bd7-a2f7-3f5f4c9466b6</UserSecretsId>
+  </PropertyGroup>
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.0" />

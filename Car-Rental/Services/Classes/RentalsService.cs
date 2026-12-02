@@ -2,10 +2,13 @@
 using AutoMapper;
 using DAL.Entities;
 using DAL.Interfaces;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Services.DTOs;
+using Services.Exceptions;
 using Services.Interfaces;
 using Services.Mappings;
-using Services.Exceptions;
+using Services.Settings;
 
 namespace Services.Classes;
 
@@ -15,18 +18,22 @@ public class RentalService : IRentalService
     private readonly IRepository<Rental> _repo;
     private readonly IRepository<Vehicle> _vehicles;
     private readonly IRepository<Customer> _customers;
-
+    private readonly RentalSettings _settings;                 // ← חדש
+    private readonly ILogger<RentalService> _logger;
 
     public RentalService(
         IRepository<Rental> repo,
         IRepository<Vehicle> vehicles,
-        IRepository<Customer> customers
+        IRepository<Customer> customers,
+        IOptions<RentalSettings> options,                      // ← חדש
+        ILogger<RentalService> logger
       )
     {
         _repo = repo;
         _vehicles = vehicles;
         _customers = customers;
-
+        _settings = options.Value;
+        _logger = logger;
     }
 
     public async Task<List<RentalResponseDTO>> GetAllAsync()
@@ -49,7 +56,7 @@ public class RentalService : IRentalService
 
     public async Task<RentalResponseDTO> OpenAsync(CreateRentalRequestDTO dto)
     {
-        _ = await _customers.GetByIdAsync(dto.CustomerId)
+        var customer = await _customers.GetByIdAsync(dto.CustomerId)
             ?? throw new NotFoundException($"Customer {dto.CustomerId} not found");
 
         var car = await _vehicles.GetByIdAsync(dto.CarId)
