@@ -9,7 +9,7 @@ using Services.Exceptions;
 using Services.Interfaces;
 using Services.Mappings;
 using Services.Settings;
-
+using Microsoft.Extensions.Logging;
 namespace Services.Classes;
 
 public class RentalService : IRentalService
@@ -56,6 +56,7 @@ public class RentalService : IRentalService
 
     public async Task<RentalResponseDTO> OpenAsync(CreateRentalRequestDTO dto)
     {
+        
         var customer = await _customers.GetByIdAsync(dto.CustomerId)
             ?? throw new NotFoundException($"Customer {dto.CustomerId} not found");
 
@@ -75,6 +76,7 @@ public class RentalService : IRentalService
         await _repo.AddAsync(rental);
 
         var created = await _repo.GetByIdAsync(rental.Id);
+        _logger.LogInformation("Rental {RentalId} opened for car {CarId}", rental.Id, dto.CarId);
         return created!.ToResponse();
     }
     public async Task<RentalResponseDTO?> CloseAsync(int rentalId)

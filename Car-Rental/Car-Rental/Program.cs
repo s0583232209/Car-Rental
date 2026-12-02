@@ -17,8 +17,10 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 
 
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddHttpLogging(_ => { });
 var app = builder.Build();
 app.UseExceptionHandler();
+app.UseHttpLogging();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -27,4 +29,5 @@ if (app.Environment.IsDevelopment())
 
 app.UseAuthorization();
 app.MapControllers();
+
 app.Run();
