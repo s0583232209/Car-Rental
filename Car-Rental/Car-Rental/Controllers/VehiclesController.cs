@@ -1,6 +1,6 @@
-﻿using Services.DTOs;
+﻿using Microsoft.AspNetCore.Mvc;
+using Services.DTOs;
 using Services.Interfaces;
-using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
 
@@ -8,43 +8,33 @@ namespace API.Controllers;
 [Route("api/[controller]")]
 public class VehiclesController : ControllerBase
 {
-    private readonly IService<VehicleDTO> _service;
+    private readonly IService<VehicleResponseDTO, VehicleRequestDTO> _service;
 
-    public VehiclesController(IService<VehicleDTO> service) => _service = service;
+    public VehiclesController(IService<VehicleResponseDTO, VehicleRequestDTO> service)
+        => _service = service;
 
     [HttpGet]
-    public async Task<IActionResult> GetAll()
-    {
-        var vehicles = await _service.GetAllAsync();
-        return Ok(vehicles);
-    }
+    public async Task<IActionResult> GetAll() => Ok(await _service.GetAllAsync());
 
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id)
     {
-        var v = await _service.GetByIdAsync(id);
-        return v == null ? NotFound() : Ok(v);
+        var vehicle = await _service.GetByIdAsync(id);
+        return vehicle is null ? NotFound() : Ok(vehicle);
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create(VehicleDTO dto)
+    public async Task<IActionResult> Create(VehicleRequestDTO request)
     {
-        bool ok = await _service.AddAsync(dto);
-        return ok ? Ok(dto) : BadRequest();
+        var created = await _service.AddAsync(request);
+        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(int id, VehicleDTO dto)
-    {
-        if (id != dto.Id) return BadRequest();
-        bool ok = await _service.UpdateAsync(dto);
-        return ok   ? NoContent() : NotFound();
-    }
+    public async Task<IActionResult> Update(int id, VehicleRequestDTO request)
+        => await _service.UpdateAsync(id, request) ? NoContent() : NotFound();
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
-    {
-        bool ok = await _service.DeleteAsync(id);
-        return ok ? NoContent() : NotFound();
-    }
+        => await _service.DeleteAsync(id) ? NoContent() : NotFound();
 }

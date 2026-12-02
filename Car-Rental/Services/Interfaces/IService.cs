@@ -14,4 +14,12 @@ namespace Services.Interfaces
         Task<bool> UpdateAsync(T entity);
         Task<bool> AddAsync(T entity);
     }
+    public interface IService<TResponse, TRequest>
+    {
+        Task<List<TResponse>> GetAllAsync();
+        Task<TResponse?> GetByIdAsync(int id);
+        Task<TResponse> AddAsync(TRequest request);
+        Task<bool> UpdateAsync(int id, TRequest request);
+        Task<bool> DeleteAsync(int id);
+    }
 }

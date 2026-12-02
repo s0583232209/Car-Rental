@@ -4,15 +4,19 @@ using DAL.Entities;
 using DAL.Interfaces;
 using Services.DTOs;
 using Services.Interfaces;
+using Services.Mappings;
+using System.Security.Cryptography.X509Certificates;
 
 namespace Services.Classes;
 
-public class RentalService : IService<RentalDTO>
+public class RentalService : IRentalService
 {
+
     private readonly IRepository<Rental> _repo;
     private readonly IRepository<Vehicle> _vehicles;
     private readonly IRepository<Customer> _customers;
     private readonly IMapper _mapper;
+
 
     public RentalService(
         IRepository<Rental> repo,
@@ -26,54 +30,54 @@ public class RentalService : IService<RentalDTO>
         _mapper = mapper;
     }
 
-    public async Task<List<RentalDTO>> GetAllAsync()
+    public async Task<List<RentalResponseDTO>> GetAllAsync()
     {
         var rentals = await _repo.GetAllAsync();
 
-        return  _mapper.Map<List<RentalDTO>>(rentals);
+        return  _mapper.Map<List<RentalResponseDTO>>(rentals);
     }
 
-    public async Task<RentalDTO?> GetByIdAsync(int id)
+    public async Task<RentalResponseDTO?> GetByIdAsync(int id)
     {
         var rental = await _repo.GetByIdAsync(id);
 
         if (rental == null)
             return null;
 
-        return _mapper.Map<RentalDTO>(rental);
+        return _mapper.Map<RentalResponseDTO>(rental);
     }
 
-    public async Task<bool> AddAsync(RentalDTO dto)
+
+    public async Task<RentalResponseDTO> OpenAsync(CreateRentalRequestDTO dto)
     {
-        var rental = _mapper.Map<Rental>(dto);
+        var rental = new Rental
+        {
+            CustomerId = dto.CustomerId,
+            CarId = dto.CarId,
+            StartDate = DateTime.UtcNow
+        };
 
-        rental.StartDate = DateTime.UtcNow;
-        //rental.TotalPrice = 0;
+        await _repo.AddAsync(rental);
 
-        return await _repo.AddAsync(rental);
+        // טוענים מחדש כדי לקבל את Customer ואת Car (בזכות ה-Include ב-Repository)
+        var created = await _repo.GetByIdAsync(rental.Id);
+        return created!.ToResponse();
     }
-
-    public async Task<bool> UpdateAsync(RentalDTO dto)
+    public async Task<RentalResponseDTO?> CloseAsync(int rentalId)
     {
-        var vehicle = await _vehicles.GetByIdAsync(dto.Car.Id);
-
-        var endDate = DateTime.UtcNow;
-
-        var days = (int)Math.Ceiling(
-            (endDate - dto.StartDate).TotalDays);
-
-        dto.EndDate = endDate;
-
-        var rental = _mapper.Map<Rental>(dto);
-
-        //rental.TotalPrice =
-        //    days * (vehicle?.DailyPrice ?? 0);
-
-        return await _repo.UpdateAsync(rental);
+        var rental = await _repo.GetByIdAsync(rentalId);//load the rental from the database
+        if (rental == null)//if the rental is not found, throw an exception
+            throw new Exception("Rental not found");
+        rental.EndDate = DateTime.UtcNow;//finish the rental by setting the end date to now
+        var vehicle = await _vehicles.GetByIdAsync(rental.CarId);//get the vehicle associated with the rental
+        if (vehicle == null)//error handling if the vehicle is not found
+            throw new Exception("Vehicle not found");
+        var days = (int)Math.Ceiling((rental.EndDate.Value - rental.StartDate).TotalDays);//clauculate the number of days the rental lasted
+        var totalPrice = days * vehicle.DailyPrice;//claculate the total price of the rental
+        // Update the rental
+        await _repo.UpdateAsync(rental);
+        // Optionally, you can return the updated rental with the total price
+        return rental.ToResponse();
     }
 
-    public async  Task<bool> DeleteAsync(int id)
-    {
-        return await _repo.DeleteAsync(id);
-    }
 }
