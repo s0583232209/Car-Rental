@@ -8,14 +8,14 @@ namespace DAL.Entities
     {
         public int Id { get; set; }
 
-        public int CustomerId { get; set; }
-        public Customer Customer { get; set; }
+        public required int CustomerId { get; set; }
+        public Customer? Customer { get; set; } = null;
 
-        public int CarId { get; set; }
-        public Vehicle Car { get; set; }
+        public required int CarId { get; set; }
+        public Vehicle? Car { get; set; } = null;
 
-        public DateTime StartDate { get; set; }
-        public DateTime? EndDate { get; set; }
+        public required DateTime StartDate { get; set; }
+        public DateTime? EndDate { get; set; } = null;
 
     }
 }

@@ -9,7 +9,7 @@ namespace DAL.Entities
         public int Id { get; set; } 
         public required string FullName { get; set; }
         public required string Email { get; set; }
-        public string? Phone { get; set; } = string.Empty;
+        public string Phone { get; set; } = string.Empty;
 
         public List<Rental> Rentals { get; set; } = [];
     }
