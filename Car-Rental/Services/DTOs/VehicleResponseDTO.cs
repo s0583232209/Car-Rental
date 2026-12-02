@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Services.DTOs;
 
-public record VehicleResponse(
+public record VehicleResponseDTO(
     int Id,
     string Manufacturer,
     string Model,

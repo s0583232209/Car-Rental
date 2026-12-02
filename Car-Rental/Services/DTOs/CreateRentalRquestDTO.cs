@@ -1,10 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+namespace Services.DTOs;
 
-namespace Services.DTOs
-{
-    internal class RentalRquestDTO
-    {
-    }
-}
+public record CreateRentalRequestDTO(int CustomerId, int CarId);
