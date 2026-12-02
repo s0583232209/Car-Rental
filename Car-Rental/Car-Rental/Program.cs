@@ -35,7 +35,7 @@ builder.Services.AddScoped<IRepository<Payment>, PaymentRepository>();
 // Services
 builder.Services.AddScoped<IService<CustomerDTO>, CustomerService>();
 builder.Services.AddScoped<IService<VehicleResponseDTO, VehicleRequestDTO>, VehiclesService>();
-builder.Services.AddScoped<IService<RentalDTO>, RentalService>();
+builder.Services.AddScoped<IRentalService, RentalService>();
 builder.Services.AddScoped<IService<PaymentDTO>, PaymentService>();
 
 var app = builder.Build();

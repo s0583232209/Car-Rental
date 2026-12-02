@@ -47,7 +47,7 @@ public class RentalService : IRentalService
         return _mapper.Map<RentalResponseDTO>(rental);
     }
 
-
+    
     public async Task<RentalResponseDTO> OpenAsync(CreateRentalRequestDTO dto)
     {
         var rental = new Rental
