@@ -1,9 +1,10 @@
-﻿using Scalar.AspNetCore;
+﻿using Car_Rental.Handllers;
 using DAL.Data;
 using DAL.Entities;
 using DAL.Interfaces;
 using DAL.Repositories;
 using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
 using Services.Classes;
 using Services.DTOs;
 using Services.Interfaces;
@@ -22,6 +23,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddAutoMapper(typeof(MappingProfile));
 
 // API
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddOpenApi();
 builder.Services.AddControllers();
@@ -39,7 +42,7 @@ builder.Services.AddScoped<IRentalService, RentalService>();
 builder.Services.AddScoped<IService<PaymentDTO>, PaymentService>();
 
 var app = builder.Build();
-
+app.UseExceptionHandler();
 if (app.Environment.IsDevelopment()||true)
 {
     app.MapOpenApi();

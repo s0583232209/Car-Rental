@@ -5,7 +5,7 @@ using DAL.Interfaces;
 using Services.DTOs;
 using Services.Interfaces;
 using Services.Mappings;
-
+using Services.Exceptions;
 
 namespace Services.Classes;
 
@@ -67,11 +67,11 @@ public class RentalService : IRentalService
     {
         var rental = await _repo.GetByIdAsync(rentalId);//load the rental from the database
         if (rental is null) return null;
-        if(rental.EndDate< DateTime.UtcNow)throw new Exception("Rental already closed");//error handling if the rental is already closed
+        if(rental.EndDate< DateTime.UtcNow)throw new ConflictException("Rental already closed");//error handling if the rental is already closed
         rental.EndDate = DateTime.UtcNow;//finish the rental by setting the end date to now
         var vehicle = await _vehicles.GetByIdAsync(rental.CarId);//get the vehicle associated with the rental
         if (vehicle == null)//error handling if the vehicle is not found
-            throw new Exception("Vehicle not found");
+            throw new NotFoundException("Vehicle not found");
         var days = (int)Math.Ceiling((rental.EndDate.Value - rental.StartDate).TotalDays);//clauculate the number of days the rental lasted
         var totalPrice = days * vehicle.DailyPrice;//claculate the total price of the rental
         // Update the rental
