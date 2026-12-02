@@ -15,19 +15,18 @@ public class RentalService : IRentalService
     private readonly IRepository<Rental> _repo;
     private readonly IRepository<Vehicle> _vehicles;
     private readonly IRepository<Customer> _customers;
-    private readonly IMapper _mapper;
 
 
     public RentalService(
         IRepository<Rental> repo,
         IRepository<Vehicle> vehicles,
-        IRepository<Customer> customers,
-        IMapper mapper)
+        IRepository<Customer> customers
+      )
     {
         _repo = repo;
         _vehicles = vehicles;
         _customers = customers;
-        _mapper = mapper;
+
     }
 
     public async Task<List<RentalResponseDTO>> GetAllAsync()
@@ -47,9 +46,18 @@ public class RentalService : IRentalService
         return rental?.ToResponse();
     }
 
-    
+
     public async Task<RentalResponseDTO> OpenAsync(CreateRentalRequestDTO dto)
     {
+        _ = await _customers.GetByIdAsync(dto.CustomerId)
+            ?? throw new NotFoundException($"Customer {dto.CustomerId} not found");
+
+        var car = await _vehicles.GetByIdAsync(dto.CarId)
+            ?? throw new NotFoundException($"Vehicle {dto.CarId} not found");
+
+        if (car.Rentals.Any(r => r.EndDate == null))
+            throw new ConflictException($"Vehicle {dto.CarId} is already rented");
+
         var rental = new Rental
         {
             CustomerId = dto.CustomerId,
@@ -59,7 +67,6 @@ public class RentalService : IRentalService
 
         await _repo.AddAsync(rental);
 
-        // טוענים מחדש כדי לקבל את Customer ואת Car (בזכות ה-Include ב-Repository)
         var created = await _repo.GetByIdAsync(rental.Id);
         return created!.ToResponse();
     }
@@ -67,7 +74,7 @@ public class RentalService : IRentalService
     {
         var rental = await _repo.GetByIdAsync(rentalId);//load the rental from the database
         if (rental is null) return null;
-        if(rental.EndDate< DateTime.UtcNow)throw new ConflictException("Rental already closed");//error handling if the rental is already closed
+        if (rental.EndDate < DateTime.UtcNow) throw new ConflictException("Rental already closed");//error handling if the rental is already closed
         rental.EndDate = DateTime.UtcNow;//finish the rental by setting the end date to now
         var vehicle = await _vehicles.GetByIdAsync(rental.CarId);//get the vehicle associated with the rental
         if (vehicle == null)//error handling if the vehicle is not found
