@@ -5,7 +5,7 @@ using System.Text;
 using DAL.Entities;
 using Services.DTOs;
 
-namespace Services.Mapping;
+namespace Services.Mappings;
 
 public static class RentalMappings
 {
