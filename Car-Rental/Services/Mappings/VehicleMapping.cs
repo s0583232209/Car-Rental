@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Services.Mappings.Rentals
+namespace Services.Mappings
 {
-    internal class ToResponse
+    internal class VehicleMapping
     {
     }
 }

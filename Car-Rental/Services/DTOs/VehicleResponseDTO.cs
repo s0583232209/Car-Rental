@@ -2,9 +2,12 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Services.DTOs
-{
-    internal class VehicleResponse
-    {
-    }
-}
+namespace Services.DTOs;
+
+public record VehicleResponse(
+    int Id,
+    string Manufacturer,
+    string Model,
+    int Year,
+    string LicensePlate,
+    int DailyPrice);
