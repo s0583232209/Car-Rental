@@ -70,6 +70,7 @@ appsettings.Local.json
 # ==============
 # Visual Studio / VS Code / Rider Cache & Tools
 # ==============
+Visual Studio 18/
 .vs/
 .vscode/
 .idea/
