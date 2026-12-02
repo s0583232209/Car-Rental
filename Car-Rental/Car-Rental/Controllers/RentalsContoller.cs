@@ -31,7 +31,7 @@ public class RentalsController : ControllerBase
     public async Task<IActionResult> Create(CreateRentalRequestDTO dto)
     {
         var rental = await _service.OpenAsync(dto);
-        return Ok(rental);
+        return CreatedAtAction(nameof(GetById), new { id = rental.Id }, rental);
     }
 
     // PUT – סגירת השכרה (חישוב מחיר בתוך השירות)
@@ -40,7 +40,7 @@ public class RentalsController : ControllerBase
     {
        
         var rental = await _service.CloseAsync(id);
-        return rental != null ? Ok(rental) : BadRequest();
+        return rental != null ? Ok(rental) : NotFound();
     }
 
   

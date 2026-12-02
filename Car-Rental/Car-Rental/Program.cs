@@ -28,7 +28,7 @@ builder.Services.AddControllers();
 
 // Repositories
 builder.Services.AddScoped<IRepository<Customer>, CustomerRepository>();
-builder.Services.AddScoped<IService<VehicleResponseDTO, VehicleRequestDTO>, VehiclesService>();
+builder.Services.AddScoped<IRepository<Vehicle>, VehicleRepository>();
 builder.Services.AddScoped<IRepository<Rental>, RentalRepository>();
 builder.Services.AddScoped<IRepository<Payment>, PaymentRepository>();
 

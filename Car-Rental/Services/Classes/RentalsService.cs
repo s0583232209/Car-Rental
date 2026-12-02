@@ -5,7 +5,7 @@ using DAL.Interfaces;
 using Services.DTOs;
 using Services.Interfaces;
 using Services.Mappings;
-using System.Security.Cryptography.X509Certificates;
+
 
 namespace Services.Classes;
 
@@ -34,7 +34,7 @@ public class RentalService : IRentalService
     {
         var rentals = await _repo.GetAllAsync();
 
-        return  _mapper.Map<List<RentalResponseDTO>>(rentals);
+        return rentals.Select(r => r.ToResponse()).ToList();
     }
 
     public async Task<RentalResponseDTO?> GetByIdAsync(int id)
@@ -44,7 +44,7 @@ public class RentalService : IRentalService
         if (rental == null)
             return null;
 
-        return _mapper.Map<RentalResponseDTO>(rental);
+        return rental?.ToResponse();
     }
 
     
@@ -66,8 +66,8 @@ public class RentalService : IRentalService
     public async Task<RentalResponseDTO?> CloseAsync(int rentalId)
     {
         var rental = await _repo.GetByIdAsync(rentalId);//load the rental from the database
-        if (rental == null)//if the rental is not found, throw an exception
-            throw new Exception("Rental not found");
+        if (rental is null) return null;
+        if(rental.EndDate< DateTime.UtcNow)throw new Exception("Rental already closed");//error handling if the rental is already closed
         rental.EndDate = DateTime.UtcNow;//finish the rental by setting the end date to now
         var vehicle = await _vehicles.GetByIdAsync(rental.CarId);//get the vehicle associated with the rental
         if (vehicle == null)//error handling if the vehicle is not found
